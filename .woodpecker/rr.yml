@@ -1,0 +1,63 @@
+name: build
+when:
+  event: manual
+
+steps:
+  - name: build
+    image: alpine:3.19
+    commands:
+      - echo "Building artifacts..."
+      - sleep 10
+      - echo "Build OK"
+---
+name: lint
+when:
+  event: manual
+
+steps:
+  - name: lint
+    image: alpine:3.19
+    commands:
+      - echo "Linting..."
+      - sleep 5
+      - echo "Lint OK"
+---
+name: deploy
+depends_on:
+  - build
+  - lint
+
+params:
+  - name: FAIL_DEPLOY
+    type: boolean
+    default: "true"
+
+when:
+  event: manual
+
+steps:
+  - name: deploy
+    image: alpine:3.19
+    commands:
+      - echo "Deploying..."
+      - |
+        if [ "$FAIL_DEPLOY" = "true" ]; then
+          echo "ERROR: simulated deploy failure (FAIL_DEPLOY=true)"
+          exit 1
+        fi
+      - echo "Deploy OK"
+---
+name: notify
+depends_on:
+  - deploy
+
+when:
+  event: manual
+  status: [success, failure]
+
+steps:
+  - name: notify
+    image: alpine:3.19
+    commands:
+      - echo "Pipeline finished"
+      - echo "Notify done"
