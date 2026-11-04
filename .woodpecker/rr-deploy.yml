@@ -1,0 +1,23 @@
+depends_on:
+  - rr-build
+  - rr-lint
+
+params:
+  - name: FAIL_DEPLOY
+    type: boolean
+    default: "true"
+
+when:
+  event: manual
+
+steps:
+  - name: deploy
+    image: alpine:3.19
+    commands:
+      - echo "Deploying..."
+      - |
+        if [ "$FAIL_DEPLOY" = "true" ]; then
+          echo "ERROR: simulated deploy failure (FAIL_DEPLOY=true)"
+          exit 1
+        fi
+      - echo "Deploy OK"

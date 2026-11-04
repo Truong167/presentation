@@ -1,0 +1,10 @@
+when:
+  event: manual
+
+steps:
+  - name: lint
+    image: alpine:3.19
+    commands:
+      - echo "Linting..."
+      - sleep 5
+      - echo "Lint OK"

@@ -1,0 +1,13 @@
+depends_on:
+  - rr-deploy
+
+when:
+  event: manual
+  status: [success, failure]
+
+steps:
+  - name: notify
+    image: alpine:3.19
+    commands:
+      - echo "Pipeline finished, previous status = ${CI_PREV_PIPELINE_STATUS:-n/a}"
+      - echo "Notify done"
