@@ -70,7 +70,7 @@ steps:
     image: alpine:3.19
     commands:
       # bump this to check which config a restart used
-      - echo "config rev 1"
+      - echo "config rev 2"
       - echo "Deploying... FAIL_MODE=${FAIL_MODE} parent=${CI_PIPELINE_PARENT:-0}"
       - |
         if [ "${FAIL_MODE}" = "always" ]; then
