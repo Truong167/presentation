@@ -1,0 +1,25 @@
+# Template definition: has `inputs:` and no `uses:`, so it never runs on its
+# own and must not appear in the manual workflow dropdown.
+inputs:
+  component:
+    type: string
+    required: true
+    description: "Component name"
+  deploy_image:
+    type: string
+    default: "alpine:3.19"
+    description: "Image for the deploy step"
+
+steps:
+  - name: deploy
+    image: ${inputs.deploy_image}
+    environment:
+      API_KEY:
+        from_secret: api_key
+    commands:
+      - echo "Component     = ${inputs.component}"
+      - echo "INPUT_COMPONENT = ${INPUT_COMPONENT}"
+      - echo "Image         = ${INPUT_DEPLOY_IMAGE}"
+      - echo "Environment   = ${environment}"
+      - echo "API_KEY length = $(printf %s "$$API_KEY" | wc -c)"
+      - echo "API_KEY prefix = $(printf %s "$$API_KEY" | cut -c1-4)"

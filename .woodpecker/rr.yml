@@ -1,6 +1,28 @@
+# Multi-document file used to test "Re-run failed", the manual workflow
+# selector and `defaults:`. Workflow names are rr/build, rr/lint, rr/test,
+# rr/deploy, rr/notify.
+#
+# FAIL_MODE (deploy):  first-run = fail on the original run, pass on a re-run
+#                      always    = fail every time
+#                      never     = always pass
+# FAIL_MATRIX (test):  "true" makes only the TARGET=arm64 axis fail on the
+#                      original run, to check that carry-over matches the axis.
+defaults:
+  when:
+    event: manual
+
 name: build
-when:
-  event: manual
+params:
+  - name: FAIL_MODE
+    type: select
+    options:
+      - first-run
+      - always
+      - never
+    default: first-run
+  - name: FAIL_MATRIX
+    type: boolean
+    default: "false"
 
 steps:
   - name: build
@@ -11,8 +33,6 @@ steps:
       - echo "Build OK"
 ---
 name: lint
-when:
-  event: manual
 
 steps:
   - name: lint
@@ -22,27 +42,43 @@ steps:
       - sleep 5
       - echo "Lint OK"
 ---
+name: test
+matrix:
+  TARGET:
+    - amd64
+    - arm64
+
+steps:
+  - name: test
+    image: alpine:3.19
+    commands:
+      - echo "Testing TARGET=${TARGET} parent=${CI_PIPELINE_PARENT:-0}"
+      - |
+        if [ "${FAIL_MATRIX}" = "true" ] && [ "${TARGET}" = "arm64" ] && [ "${CI_PIPELINE_PARENT:-0}" = "0" ]; then
+          echo "ERROR: simulated arm64 failure (FAIL_MATRIX=true, original run)"
+          exit 1
+        fi
+      - echo "Test OK"
+---
 name: deploy
 depends_on:
   - build
   - lint
 
-params:
-  - name: FAIL_DEPLOY
-    type: boolean
-    default: "true"
-
-when:
-  event: manual
-
 steps:
   - name: deploy
     image: alpine:3.19
     commands:
-      - echo "Deploying..."
+      # bump this to check which config a restart used
+      - echo "config rev 1"
+      - echo "Deploying... FAIL_MODE=${FAIL_MODE} parent=${CI_PIPELINE_PARENT:-0}"
       - |
-        if [ "$FAIL_DEPLOY" = "true" ]; then
-          echo "ERROR: simulated deploy failure (FAIL_DEPLOY=true)"
+        if [ "${FAIL_MODE}" = "always" ]; then
+          echo "ERROR: simulated deploy failure (FAIL_MODE=always)"
+          exit 1
+        fi
+        if [ "${FAIL_MODE}" = "first-run" ] && [ "${CI_PIPELINE_PARENT:-0}" = "0" ]; then
+          echo "ERROR: simulated deploy failure (FAIL_MODE=first-run, original run)"
           exit 1
         fi
       - echo "Deploy OK"
@@ -51,6 +87,7 @@ name: notify
 depends_on:
   - deploy
 
+# a document's own `when` replaces the defaults, so the event is restated
 when:
   event: manual
   status: [success, failure]

@@ -1,0 +1,24 @@
+# Caller of the local template, scoped to the environment picked in the
+# manual-run form. Tests template resolution in the workflow dropdown,
+# environment-scoped secrets, the Run inputs panel and caller steps.
+uses: .woodpecker/tpl-deploy.yml
+environment: ${environment}
+with:
+  component: "presentation"
+
+params:
+  - name: environment
+    type: select
+    options:
+      - staging
+      - production
+    default: staging
+
+when:
+  event: manual
+
+steps:
+  - name: after-deploy
+    image: alpine:3.19
+    commands:
+      - echo "Caller step runs after the template steps (env=${environment})"

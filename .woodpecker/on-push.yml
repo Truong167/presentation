@@ -1,0 +1,11 @@
+# Push-only workflow: checks the webhook reaches the server through the
+# current WOODPECKER_HOST, and must NOT appear in the manual workflow dropdown.
+when:
+  event: push
+  branch: feat/workflow
+
+steps:
+  - name: hello
+    image: alpine:3.19
+    commands:
+      - echo "Push event on ${CI_COMMIT_BRANCH} (${CI_COMMIT_SHA})"
