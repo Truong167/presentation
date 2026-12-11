@@ -1,0 +1,14 @@
+# A cron or API run that sends no TAG must still get the default.
+params:
+  - name: TAG
+    type: string
+    default: v1
+  - name: DRY_RUN
+    type: boolean
+when:
+  event: [cron, manual]
+steps:
+  - name: show
+    image: alpine:3.19
+    commands:
+      - echo "TAG=$${TAG:-unset} DRY_RUN=$${DRY_RUN:-unset}"
