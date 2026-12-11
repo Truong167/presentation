@@ -1,0 +1,8 @@
+when:
+  event: pull_request
+
+steps:
+  - name: pr-check
+    image: alpine:3.19
+    commands:
+      - echo "PR pipeline for ${CI_COMMIT_PULL_REQUEST} from ${CI_COMMIT_SOURCE_BRANCH}"
