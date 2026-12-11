@@ -1,0 +1,9 @@
+# Scoped to production. Its environment must stay with this workflow.
+environment: production
+when:
+  event: manual
+steps:
+  - name: show
+    image: alpine:3.19
+    commands:
+      - echo "a-prod environment=$${environment:-unset}"

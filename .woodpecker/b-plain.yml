@@ -1,0 +1,8 @@
+# No environment: must not see production or its secrets.
+when:
+  event: manual
+steps:
+  - name: show
+    image: alpine:3.19
+    commands:
+      - echo "b-plain environment=$${environment:-unset}"
