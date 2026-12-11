@@ -1,0 +1,22 @@
+inputs:
+  target:
+    type: string
+    required: true
+name: build
+when:
+  event: manual
+steps:
+  - name: build
+    image: alpine
+    commands:
+      - echo "build for ${inputs.target} tag=$TAG"
+---
+name: publish
+depends_on: [build]
+when:
+  event: manual
+steps:
+  - name: publish
+    image: alpine
+    commands:
+      - echo "publish to ${inputs.target} tag=$TAG dry_run=$DRY_RUN debug=$DEBUG"

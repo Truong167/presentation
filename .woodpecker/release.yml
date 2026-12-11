@@ -1,0 +1,12 @@
+uses: ./ci/templates/release.yml
+with:
+  target: "production"
+params:
+  - name: TAG
+    type: string
+    default: "v1"
+  - name: DRY_RUN
+    type: boolean
+  - name: DEBUG
+    type: boolean
+    default: "false"
